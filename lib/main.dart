@@ -20,7 +20,7 @@ class SemaforoApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Semáforo Portones',
+      title: 'Semáforo Galpón',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
@@ -67,7 +67,7 @@ class _HomePageState extends State<HomePage> {
       builder: (context, _) {
         return Scaffold(
           appBar: AppBar(
-            title: const Text('Semáforo y Portones'),
+            title: const Text('Semáforo Galpón'),
             actions: [
               IconButton(
                 tooltip: 'Actualizar semáforo',

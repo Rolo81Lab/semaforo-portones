@@ -1,4 +1,4 @@
-# Semáforo Portones
+# Semáforo Galpón
 
 App Flutter (Android + iOS) para:
 

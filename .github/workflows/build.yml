@@ -20,7 +20,7 @@ jobs:
       - run: flutter pub get
       - run: flutter test
       - run: flutter build apk --release --build-number=${{ github.run_number }}
-      - run: cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/SemaforoPortones.apk
+      - run: cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/SemaforoGalpon.apk
       - uses: actions/upload-artifact@v4
         with:
           name: semaforo-portones-apk
@@ -30,7 +30,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
-          name: Semáforo Portones v1.0.${{ github.run_number }}
-          body: Descargá SemaforoPortones.apk e instalalo en la tablet.
-          files: build/app/outputs/flutter-apk/SemaforoPortones.apk
+          name: Semáforo Galpón v1.0.${{ github.run_number }}
+          body: Descargá SemaforoGalpon.apk e instalalo en la tablet.
+          files: build/app/outputs/flutter-apk/SemaforoGalpon.apk
           make_latest: true
