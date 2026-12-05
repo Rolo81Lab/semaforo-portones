@@ -88,7 +88,8 @@ class TuyaClient {
   Future<void> _ensureToken() async {
     if (_token != null && DateTime.now().isBefore(_tokenExpiry)) return;
     _token = null;
-    final j = await _request('GET', '/v1.0/token?grant_type=1', withToken: false);
+    final j =
+        await _request('GET', '/v1.0/token?grant_type=1', withToken: false);
     final r = j['result'] as Map<String, dynamic>;
     _token = r['access_token'] as String;
     final expire = (r['expire_time'] as num?)?.toInt() ?? 3600;
@@ -112,7 +113,8 @@ class TuyaClient {
   }
 
   /// Envía comandos al dispositivo. [commands] = {codigo: valor}.
-  Future<void> sendCommands(String deviceId, Map<String, Object> commands) async {
+  Future<void> sendCommands(
+      String deviceId, Map<String, Object> commands) async {
     await _authed('POST', '/v1.0/iot-03/devices/$deviceId/commands', body: {
       'commands': commands.entries
           .map((e) => {'code': e.key, 'value': e.value})

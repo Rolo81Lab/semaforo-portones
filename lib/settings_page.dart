@@ -28,9 +28,7 @@ class _SettingsPageState extends State<SettingsPage> {
     // Copia editable de la configuración.
     final c = widget.controller.config;
     cfg = AppConfig(
-      cameras: c.cameras
-          .map((e) => CameraConfig.fromJson(e.toJson()))
-          .toList(),
+      cameras: c.cameras.map((e) => CameraConfig.fromJson(e.toJson())).toList(),
       light: TrafficLightConfig.fromJson(c.light.toJson()),
       cooldownSeconds: c.cooldownSeconds,
       keepScreenOn: c.keepScreenOn,
@@ -57,7 +55,9 @@ class _SettingsPageState extends State<SettingsPage> {
         obscureText: obscure,
         keyboardType: keyboard,
         decoration: InputDecoration(
-            labelText: label, hintText: hint, border: const OutlineInputBorder()),
+            labelText: label,
+            hintText: hint,
+            border: const OutlineInputBorder()),
         onChanged: onChanged,
       ),
     );
@@ -140,7 +140,8 @@ class _SettingsPageState extends State<SettingsPage> {
                 padding: const EdgeInsets.all(12),
                 child: Column(children: [
                   _field('Nombre', cam.name, (v) => cam.name = v),
-                  _field('IP de la cámara', cam.host, (v) => cam.host = v.trim(),
+                  _field(
+                      'IP de la cámara', cam.host, (v) => cam.host = v.trim(),
                       hint: '192.168.0.50', keyboard: TextInputType.url),
                   _field('Puerto ONVIF', cam.port.toString(),
                       (v) => cam.port = int.tryParse(v) ?? 2020,
@@ -193,8 +194,8 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           _field('Access ID / Client ID', l.accessId,
               (v) => l.accessId = v.trim()),
-          _field('Access Secret', l.accessSecret,
-              (v) => l.accessSecret = v.trim(),
+          _field(
+              'Access Secret', l.accessSecret, (v) => l.accessSecret = v.trim(),
               obscure: true),
           _field('Device ID del semáforo', l.deviceId,
               (v) => l.deviceId = v.trim()),
@@ -207,7 +208,8 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
           ),
           const SizedBox(height: 8),
-          const Text('Comandos de cada botón (codigo:valor, separados por coma)'),
+          const Text(
+              'Comandos de cada botón (codigo:valor, separados por coma)'),
           _field('Encender', l.powerOn, (v) => l.powerOn = v),
           _field('Apagar', l.powerOff, (v) => l.powerOff = v),
           _field('Verde', l.green, (v) => l.green = v),
@@ -223,10 +225,11 @@ class _SettingsPageState extends State<SettingsPage> {
                     (v) => l.greenStatusCode = v.trim())),
             const SizedBox(width: 8),
             Expanded(
-                child: _field(
-                    'Rojo', l.redStatusCode, (v) => l.redStatusCode = v.trim())),
+                child: _field('Rojo', l.redStatusCode,
+                    (v) => l.redStatusCode = v.trim())),
           ]),
-          _field('Segundos en verde antes de pasar solo a rojo (0 = nunca)',
+          _field(
+              'Segundos en verde antes de pasar solo a rojo (0 = nunca)',
               l.greenToRedSeconds.toString(),
               (v) => l.greenToRedSeconds = int.tryParse(v) ?? 30,
               keyboard: TextInputType.number),
@@ -237,7 +240,8 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           const Divider(height: 32),
           Text('General', style: Theme.of(context).textTheme.titleLarge),
-          _field('Segundos mínimos entre avisos de la misma cámara',
+          _field(
+              'Segundos mínimos entre avisos de la misma cámara',
               cfg.cooldownSeconds.toString(),
               (v) => cfg.cooldownSeconds = int.tryParse(v) ?? 30,
               keyboard: TextInputType.number),

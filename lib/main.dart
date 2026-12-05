@@ -112,10 +112,25 @@ class _HomePageState extends State<HomePage> {
                   ],
                 );
               }
+              // Vertical: cámaras arriba, semáforo compacto y registro abajo.
+              final compactLight =
+                  _TrafficLightPanel(controller: controller, compact: true);
+              if (c.maxHeight >= 650) {
+                return Padding(
+                  padding: const EdgeInsets.only(left: 12),
+                  child: Column(children: [
+                    Expanded(flex: 5, child: cams),
+                    SizedBox(height: 300, child: compactLight),
+                    Expanded(flex: 3, child: logView),
+                  ]),
+                );
+              }
+              // Pantallas chicas (celular): todo con desplazamiento.
               return ListView(
+                padding: const EdgeInsets.only(left: 12),
                 children: [
-                  SizedBox(height: 520, child: light),
-                  SizedBox(height: 380, child: cams),
+                  SizedBox(height: 300, child: compactLight),
+                  SizedBox(height: 420, child: cams),
                   SizedBox(height: 300, child: logView),
                 ],
               );
@@ -129,12 +144,15 @@ class _HomePageState extends State<HomePage> {
 
 class _TrafficLightPanel extends StatelessWidget {
   final AppController controller;
-  const _TrafficLightPanel({required this.controller});
+  final bool compact;
+  const _TrafficLightPanel({required this.controller, this.compact = false});
+
+  double get _lampSize => compact ? 72 : 90;
 
   Widget _lamp(Color color, bool on) => AnimatedContainer(
         duration: const Duration(milliseconds: 250),
-        width: 90,
-        height: 90,
+        width: _lampSize,
+        height: _lampSize,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: on ? color : color.withValues(alpha: 0.15),
@@ -148,6 +166,87 @@ class _TrafficLightPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final power = controller.lightPower ?? false;
     final busy = controller.lightBusy;
+    final buttons = <Widget>[
+      if (controller.greenUntil != null)
+        Text(
+          'Pasa a ROJO en ${controller.greenUntil!.difference(DateTime.now()).inSeconds.clamp(0, 9999) + 1} s',
+          style: const TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: Colors.greenAccent),
+        ),
+      if (controller.lightError != null)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Text(controller.lightError!,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Colors.orangeAccent)),
+        ),
+      if (busy) const LinearProgressIndicator(),
+      const SizedBox(height: 8),
+      _BigButton(
+        label: power ? 'APAGAR' : 'ENCENDER',
+        icon: Icons.power_settings_new,
+        color: power ? Colors.grey.shade700 : Colors.blue,
+        onPressed: busy ? null : controller.togglePower,
+      ),
+      const SizedBox(height: 10),
+      Row(children: [
+        Expanded(
+          child: _BigButton(
+            label: 'VERDE',
+            icon: Icons.circle,
+            color: Colors.green.shade700,
+            onPressed: busy ? null : controller.setGreen,
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: _BigButton(
+            label: 'ROJO',
+            icon: Icons.circle,
+            color: Colors.red.shade700,
+            onPressed: busy ? null : controller.setRed,
+          ),
+        ),
+      ]),
+    ];
+    if (compact) {
+      return Card(
+        margin: const EdgeInsets.fromLTRB(0, 12, 12, 0),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(children: [
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: Colors.black,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                _lamp(Colors.red, power && (controller.lightRed ?? false)),
+                const SizedBox(height: 14),
+                _lamp(Colors.green, power && (controller.lightGreen ?? false)),
+              ]),
+            ),
+            const SizedBox(width: 20),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text('SEMÁFORO',
+                      style: Theme.of(context).textTheme.titleLarge),
+                  const SizedBox(height: 6),
+                  ...buttons,
+                ],
+              ),
+            ),
+          ]),
+        ),
+      );
+    }
     return Card(
       margin: const EdgeInsets.all(12),
       child: Padding(
@@ -168,51 +267,8 @@ class _TrafficLightPanel extends StatelessWidget {
                 _lamp(Colors.green, power && (controller.lightGreen ?? false)),
               ]),
             ),
-            const SizedBox(height: 12),
-            if (controller.greenUntil != null)
-              Text(
-                'Pasa a ROJO en ${controller.greenUntil!.difference(DateTime.now()).inSeconds.clamp(0, 9999) + 1} s',
-                style: const TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.greenAccent),
-              ),
             const Spacer(),
-            if (controller.lightError != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Text(controller.lightError!,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(color: Colors.orangeAccent)),
-              ),
-            if (busy) const LinearProgressIndicator(),
-            const SizedBox(height: 8),
-            _BigButton(
-              label: power ? 'APAGAR' : 'ENCENDER',
-              icon: Icons.power_settings_new,
-              color: power ? Colors.grey.shade700 : Colors.blue,
-              onPressed: busy ? null : controller.togglePower,
-            ),
-            const SizedBox(height: 10),
-            Row(children: [
-              Expanded(
-                child: _BigButton(
-                  label: 'VERDE',
-                  icon: Icons.circle,
-                  color: Colors.green.shade700,
-                  onPressed: busy ? null : controller.setGreen,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _BigButton(
-                  label: 'ROJO',
-                  icon: Icons.circle,
-                  color: Colors.red.shade700,
-                  onPressed: busy ? null : controller.setRed,
-                ),
-              ),
-            ]),
+            ...buttons,
           ],
         ),
       ),
@@ -240,7 +296,9 @@ class _BigButton extends StatelessWidget {
         style: FilledButton.styleFrom(
           backgroundColor: color,
           foregroundColor: Colors.white,
-          textStyle: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+          iconColor: Colors.white,
+          textStyle: const TextStyle(
+              fontFamily: 'Roboto', fontSize: 20, fontWeight: FontWeight.bold),
         ),
         onPressed: onPressed,
         icon: Icon(icon),
@@ -271,7 +329,7 @@ class _CameraCard extends StatelessWidget {
       color: bg,
       margin: const EdgeInsets.fromLTRB(0, 12, 12, 0),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         child: Row(
           children: [
             Icon(alert ? Icons.directions_walk : Icons.videocam,
@@ -282,24 +340,29 @@ class _CameraCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    alert ? 'PERSONA EN ${cam.name.toUpperCase()}' : cam.name,
-                    style: TextStyle(
-                        fontSize: alert ? 26 : 22,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      alert ? 'PERSONA EN ${cam.name.toUpperCase()}' : cam.name,
+                      style: TextStyle(
+                          fontSize: alert ? 26 : 22,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white),
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     'Cámara: ${state.status}',
                     style: TextStyle(
-                        color: state.error
-                            ? Colors.orangeAccent
-                            : Colors.white70),
+                        color:
+                            state.error ? Colors.orangeAccent : Colors.white70),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
                   Text('Última detección: ${_fmt(state.lastPerson)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(color: Colors.white70)),
                 ],
               ),

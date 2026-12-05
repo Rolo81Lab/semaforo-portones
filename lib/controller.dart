@@ -58,8 +58,8 @@ class AppController extends ChangeNotifier {
   Future<void> _initNotifications() async {
     const android = AndroidInitializationSettings('@mipmap/ic_launcher');
     const ios = DarwinInitializationSettings();
-    await _notifications.initialize(
-        const InitializationSettings(android: android, iOS: ios));
+    await _notifications
+        .initialize(const InitializationSettings(android: android, iOS: ios));
     if (Platform.isAndroid) {
       final a = _notifications.resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin>();
@@ -213,8 +213,8 @@ class AppController extends ChangeNotifier {
   void testAlert(CameraConfig cam) {
     _onCameraEvent(
         cam,
-        OnvifEvent(OnvifEventKind.person, true, 'prueba',
-            const {'IsPeople': 'true'}));
+        OnvifEvent(
+            OnvifEventKind.person, true, 'prueba', const {'IsPeople': 'true'}));
   }
 
   // ---------------- Semáforo ----------------

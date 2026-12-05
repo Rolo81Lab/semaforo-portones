@@ -11,7 +11,8 @@ class CameraConfig {
   String user; // "Cuenta de cámara" creada en la app Tapo
   String password;
   bool enabled;
-  bool alertOnMotion; // avisar también ante movimiento (si la cámara no envía "persona")
+  bool
+      alertOnMotion; // avisar también ante movimiento (si la cámara no envía "persona")
 
   CameraConfig({
     required this.id,

@@ -117,8 +117,8 @@ class OnvifEventListener {
           .whereType<XmlElement>()
           .firstWhere((e) => e.localName == name)
           .innerText);
-      final cam = DateTime.utc(v('Year'), v('Month'), v('Day'), v('Hour'),
-          v('Minute'), v('Second'));
+      final cam = DateTime.utc(
+          v('Year'), v('Month'), v('Day'), v('Hour'), v('Minute'), v('Second'));
       _clockOffset = cam.difference(DateTime.now().toUtc());
     } catch (_) {
       _clockOffset = Duration.zero;
@@ -132,9 +132,8 @@ class OnvifEventListener {
         .add(_clockOffset)
         .toIso8601String()
         .replaceFirst(RegExp(r'\.\d+Z$'), 'Z');
-    final digest = base64.encode(sha1
-        .convert([...nonce, ...utf8.encode(created), ...utf8.encode(password)])
-        .bytes);
+    final digest = base64.encode(sha1.convert(
+        [...nonce, ...utf8.encode(created), ...utf8.encode(password)]).bytes);
     return '''
 <wsse:Security s:mustUnderstand="1" xmlns:wsse="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-secext-1.0.xsd" xmlns:wsu="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd">
   <wsse:UsernameToken>
@@ -151,7 +150,8 @@ class OnvifEventListener {
       .replaceAll('<', '&lt;')
       .replaceAll('>', '&gt;');
 
-  String _envelope(String header, String body) => '''<?xml version="1.0" encoding="UTF-8"?>
+  String _envelope(String header, String body) =>
+      '''<?xml version="1.0" encoding="UTF-8"?>
 <s:Envelope xmlns:s="http://www.w3.org/2003/05/soap-envelope" xmlns:a="http://www.w3.org/2005/08/addressing" xmlns:tev="http://www.onvif.org/ver10/events/wsdl" xmlns:wsnt="http://docs.oasis-open.org/wsn/b-2">
 <s:Header>$header</s:Header>
 <s:Body>$body</s:Body>
@@ -248,11 +248,12 @@ class OnvifEventListener {
     final t = topic.toLowerCase();
     final personKeys = data.keys.where((k) {
       final l = k.toLowerCase();
-      return l.contains('people') || l.contains('person') || l.contains('human');
+      return l.contains('people') ||
+          l.contains('person') ||
+          l.contains('human');
     });
-    final isPersonTopic = t.contains('people') ||
-        t.contains('person') ||
-        t.contains('human');
+    final isPersonTopic =
+        t.contains('people') || t.contains('person') || t.contains('human');
 
     if (isPersonTopic || personKeys.isNotEmpty) {
       final active = data.values.any(isTrue);
