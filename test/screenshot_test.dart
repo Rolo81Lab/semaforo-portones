@@ -23,11 +23,11 @@ final _k = GlobalKey();
 
 void main() {
   const dir = '/opt/flutter/bin/cache/artifacts/material_fonts';
+  if (!Directory(dir).existsSync()) return; // sólo para generar capturas localmente
   setUpAll(() async {
     await _font('Roboto', ['$dir/Roboto-Regular.ttf', '$dir/Roboto-Bold.ttf', '$dir/Roboto-Medium.ttf']);
     await _font('MaterialIcons', ['$dir/MaterialIcons-Regular.otf']);
   });
-  if (!Directory(dir).existsSync()) return; // sólo para generar capturas localmente
   for (final e in {'vertical': const Size(600, 960), 'horizontal': const Size(960, 600)}.entries) {
     testWidgets('captura ${e.key}', (t) async {
       t.view.physicalSize = e.value * 1.33;
