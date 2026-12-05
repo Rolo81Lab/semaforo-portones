@@ -2,6 +2,8 @@ name: Compilar APK
 on:
   push:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   android:
     runs-on: ubuntu-latest
@@ -17,8 +19,18 @@ jobs:
           channel: stable
       - run: flutter pub get
       - run: flutter test
-      - run: flutter build apk --release
+      - run: flutter build apk --release --build-number=${{ github.run_number }}
+      - run: cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/SemaforoPortones.apk
       - uses: actions/upload-artifact@v4
         with:
           name: semaforo-portones-apk
           path: build/app/outputs/flutter-apk/app-release.apk
+      - name: Publicar APK como versión descargable
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Semáforo Portones v1.0.${{ github.run_number }}
+          body: Descargá SemaforoPortones.apk e instalalo en la tablet.
+          files: build/app/outputs/flutter-apk/SemaforoPortones.apk
+          make_latest: true
